@@ -89,7 +89,7 @@ func TestLoggingReset(t *testing.T) {
 		t.Fatalf("create: %v", err)
 	}
 
-	err = env.svc.Reset("reset-log-ws", false)
+	_, err = env.svc.Reset("reset-log-ws", false)
 	if err != nil {
 		t.Fatalf("reset: %v", err)
 	}

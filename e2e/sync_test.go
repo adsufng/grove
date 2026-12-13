@@ -51,8 +51,23 @@ func TestReset(t *testing.T) {
 
 	env.git(ws, "switch", "-q", "-c", "feat/wander2")
 	env.writeFile(filepath.Join(ws, "README.md"), "dirt\n")
-	env.mustGW("reset", "reset-ws")
+	res := env.mustGW("reset", "reset-ws")
+	env.requireContains(res.stderr, "0 ready, 1 skipped, 0 failed", "reset summary")
 	if got := env.currentBranch(ws); got != "feat/wander2" {
 		t.Fatalf("dirty wanderer should stay on feat/wander2, got: %s", got)
 	}
+}
+
+func TestResetFailsWhenBranchIsMissing(t *testing.T) {
+	env := newEnv(t)
+	env.createRepoWithHistory("api", 1)
+	env.init()
+	env.mustGW("create", "reset-ws", "--branch", "feat/reset", "--repos", "api")
+	wt := env.worktree("reset-ws", "api")
+	env.git(wt, "switch", "-q", "-c", "feat/wander")
+	env.git(wt, "branch", "-d", "feat/reset")
+
+	res := env.gw("reset", "reset-ws").mustFail(t)
+	env.requireContains(res.stderr, "api: switch to feat/reset failed", "reset error")
+	env.requireContains(res.stderr, "0 ready, 0 skipped, 1 failed", "reset summary")
 }
